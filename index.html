@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>algo-visualizer</title>
+  </head>
+  <body>
+    <main>
+      <h1>algo-visualizer</h1>
+      <div class="toolbar">
+        <label>
+          Algorithm
+          <select id="algorithm"></select>
+        </label>
+        <label>
+          Size <input id="size" type="range" min="5" max="150" value="40" />
+          <span id="size-label">40</span>
+        </label>
+        <label id="target-wrap" hidden>
+          Target <input id="target" type="number" value="0" />
+        </label>
+        <button id="shuffle" type="button">New array</button>
+      </div>
+      <div id="viz"></div>
+      <details id="custom-wrap">
+        <summary>Write your own algorithm</summary>
+        <p>
+          Function body receives <code>arr</code> (a <code>TrackedArray</code>). Use
+          <code>arr.compare(i, j)</code>, <code>arr.swap(i, j)</code>, <code>arr.set(i, v)</code>,
+          <code>arr.get(i)</code>, <code>arr.highlight(...)</code>,
+          <code>arr.pointer(name, i)</code>, <code>arr.range(lo, hi)</code>,
+          <code>arr.markSorted(...)</code>, <code>arr.log(text)</code>.
+        </p>
+        <textarea id="custom" spellcheck="false" rows="12"></textarea>
+        <button id="run-custom" type="button">Run</button>
+        <pre id="custom-error"></pre>
+      </details>
+    </main>
+    <script type="module" src="/src/demo.ts"></script>
+  </body>
+</html>

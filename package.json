@@ -1,0 +1,36 @@
+{
+  "name": "algo-visualizer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && tsc -p tsconfig.build.json",
+    "build:demo": "tsc && vite build --mode demo",
+    "preview": "vite preview --outDir dist-demo",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "description": "Visualize algorithms in the browser by writing them against an instrumented array API.",
+  "main": "./dist/algo-visualizer.umd.cjs",
+  "module": "./dist/algo-visualizer.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/algo-visualizer.js",
+      "require": "./dist/algo-visualizer.umd.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}
