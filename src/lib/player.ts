@@ -1,33 +1,36 @@
 import type { Frame } from "./types";
 
-export interface PlayerState {
+export interface PlayerState<T = Frame> {
   index: number;
   total: number;
   playing: boolean;
   speed: number;
-  frame: Frame;
+  frame: T;
 }
 
-type Listener = (state: PlayerState) => void;
+type Listener<T> = (state: PlayerState<T>) => void;
 
-/** Steps per second at speed 1. */
+/** Frames per second at speed 1. */
 const BASE_RATE = 20;
 
-/** Timeline over precomputed frames: play, pause, step, seek, speed. */
-export class Player {
+/**
+ * Timeline over precomputed frames: play, pause, step, seek, speed.
+ * Generic so a race can drive one composite frame (all lanes) per tick.
+ */
+export class Player<T = Frame> {
   private index = 0;
   private playing = false;
   private speed = 1;
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private readonly listeners = new Set<Listener>();
-  private frames: Frame[];
+  private readonly listeners = new Set<Listener<T>>();
+  private frames: T[];
 
-  constructor(frames: Frame[]) {
+  constructor(frames: T[]) {
     if (frames.length === 0) throw new Error("Player needs at least one frame");
     this.frames = frames;
   }
 
-  get state(): PlayerState {
+  get state(): PlayerState<T> {
     return {
       index: this.index,
       total: this.frames.length,
@@ -38,13 +41,13 @@ export class Player {
   }
 
   /** Subscribe; the listener is called immediately with the current state. */
-  subscribe(listener: Listener): () => void {
+  subscribe(listener: Listener<T>): () => void {
     this.listeners.add(listener);
     listener(this.state);
     return () => this.listeners.delete(listener);
   }
 
-  load(frames: Frame[]): void {
+  load(frames: T[]): void {
     if (frames.length === 0) throw new Error("Player needs at least one frame");
     this.pause();
     this.frames = frames;

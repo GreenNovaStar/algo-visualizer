@@ -1,4 +1,5 @@
 import type { Player, PlayerState } from "./player";
+import type { Frame } from "./types";
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 10, 25];
 
@@ -9,11 +10,32 @@ function el<K extends keyof HTMLElementTagNameMap>(
   return Object.assign(document.createElement(tag), props);
 }
 
+export type Describe<T> = (state: PlayerState<T>) => { status: string; message: string };
+
+const describeFrame: Describe<Frame> = (s) => {
+  const { comparisons, writes } = s.frame.stats;
+  return {
+    status: `Step ${s.index}/${s.total - 1} · ${comparisons} comparisons · ${writes} writes`,
+    message: s.frame.message,
+  };
+};
+
 /**
  * Plain-DOM playback bar: step back, play/pause, step forward, scrubber,
  * speed, plus a status line. Keyboard: Space toggles, ←/→ step.
+ * Pass `describe` when the player's frames aren't plain `Frame`s.
  */
-export function createControls(container: HTMLElement, player: Player): () => void {
+export function createControls(container: HTMLElement, player: Player<Frame>): () => void;
+export function createControls<T>(
+  container: HTMLElement,
+  player: Player<T>,
+  describe: Describe<T>,
+): () => void;
+export function createControls<T>(
+  container: HTMLElement,
+  player: Player<T>,
+  describe: Describe<T> = describeFrame as unknown as Describe<T>,
+): () => void {
   const root = el("div", { className: "av-controls" });
   const back = el("button", { type: "button", textContent: "⏮", title: "Step back (←)" });
   const play = el("button", { type: "button", textContent: "▶", title: "Play/Pause (Space)" });
@@ -37,6 +59,8 @@ export function createControls(container: HTMLElement, player: Player): () => vo
   speed.onchange = () => player.setSpeed(Number(speed.value));
 
   const onKey = (e: KeyboardEvent) => {
+    // Several visualizations can share a page; only a visible one reacts.
+    if (root.offsetParent === null) return;
     const target = e.target as HTMLElement | null;
     if (target && ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName)) return;
     if (e.key === " ") player.toggle();
@@ -47,13 +71,13 @@ export function createControls(container: HTMLElement, player: Player): () => vo
   };
   document.addEventListener("keydown", onKey);
 
-  const unsubscribe = player.subscribe((s: PlayerState) => {
+  const unsubscribe = player.subscribe((s) => {
     play.textContent = s.playing ? "⏸" : "▶";
     scrub.max = String(s.total - 1);
     scrub.value = String(s.index);
-    const { comparisons, writes } = s.frame.stats;
-    status.textContent = `Step ${s.index}/${s.total - 1} · ${comparisons} comparisons · ${writes} writes`;
-    message.textContent = s.frame.message;
+    const text = describe(s);
+    status.textContent = text.status;
+    message.textContent = text.message;
   });
 
   return () => {

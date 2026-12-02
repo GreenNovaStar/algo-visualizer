@@ -13,6 +13,11 @@ body {
   margin: 0;
 }
 
+/* Layout rules below set display, which would otherwise beat [hidden]. */
+[hidden] {
+  display: none !important;
+}
+
 main {
   max-width: 1100px;
   margin: 0 auto;
@@ -111,4 +116,77 @@ button:hover {
 #custom-error {
   color: #f87171;
   white-space: pre-wrap;
+}
+
+.mode {
+  display: flex;
+}
+
+.mode button {
+  border-radius: 0;
+}
+
+.mode button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.mode button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.mode button[aria-selected="true"] {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+
+#contenders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  margin: 0 0 12px;
+}
+
+#race {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.av-race {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 8px;
+}
+
+.av-lane {
+  display: flex;
+  flex-direction: column;
+  height: 200px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.av-lane-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.av-lane-stats {
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.av-lane-done {
+  border-color: #334155;
+}
+
+.av-lane[data-place="1"] {
+  border-color: #eab308;
 }

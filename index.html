@@ -10,7 +10,11 @@
     <main>
       <h1>algo-visualizer</h1>
       <div class="toolbar">
-        <label>
+        <div class="mode" role="tablist">
+          <button type="button" role="tab" data-mode="single" aria-selected="true">Single</button>
+          <button type="button" role="tab" data-mode="race" aria-selected="false">Race</button>
+        </div>
+        <label id="algorithm-wrap">
           Algorithm
           <select id="algorithm"></select>
         </label>
@@ -23,7 +27,11 @@
         </label>
         <button id="shuffle" type="button">New array</button>
       </div>
+      <fieldset id="contenders" hidden>
+        <legend>Contenders (2–4)</legend>
+      </fieldset>
       <div id="viz"></div>
+      <div id="race" hidden></div>
       <details id="custom-wrap">
         <summary>Write your own algorithm</summary>
         <p>

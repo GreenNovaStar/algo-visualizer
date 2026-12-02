@@ -90,8 +90,9 @@ export function mergeSort(arr: TrackedArray): void {
     arr.range(lo, hi);
     arr.log(`Merge [${lo}..${mid}] with [${mid + 1}..${hi}]`);
 
-    // Merging needs a scratch buffer, so values are read untracked and
-    // each write-back is what gets shown.
+    // Merging reads from a scratch buffer, so comparisons go through
+    // compareValues() to stay counted; otherwise merge sort would look
+    // artificially cheap in a race.
     const left: number[] = [];
     const right: number[] = [];
     for (let k = lo; k <= mid; k++) left.push(arr.get(k));
@@ -101,7 +102,7 @@ export function mergeSort(arr: TrackedArray): void {
     let j = 0;
     let k = lo;
     while (i < left.length && j < right.length) {
-      if (left[i] <= right[j]) arr.set(k++, left[i++]);
+      if (arr.compareValues(left[i], right[j], k, mid + 1 + j) <= 0) arr.set(k++, left[i++]);
       else arr.set(k++, right[j++]);
     }
     while (i < left.length) arr.set(k++, left[i++]);

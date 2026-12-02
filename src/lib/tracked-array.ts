@@ -38,6 +38,17 @@ export class TrackedArray {
     return this.data[i] - value;
   }
 
+  /**
+   * Compare two values held outside the array (e.g. a merge buffer) while
+   * still counting the comparison. `i` and `j` are the bars to light up.
+   */
+  compareValues(a: number, b: number, i: number, j: number): number {
+    this.check(i);
+    this.check(j);
+    this.steps.push({ type: "compare", i, j });
+    return a - b;
+  }
+
   swap(i: number, j: number): void {
     this.check(i);
     this.check(j);
